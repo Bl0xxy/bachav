@@ -10,7 +10,7 @@ This project is still under very early development, so bugs are to be expected.
 ## Features
 
 - Custom command system
-- (SOME) File management commands.
+- (Some) basic file management commands.
 - Directory navigation and inspection.
 - Simple command syntax.
 
@@ -22,7 +22,6 @@ This project is still under very early development, so bugs are to be expected.
 | `ndir` | Creates directories |
 | `wipe` | Clears the terminal |
 | `showdir` | Displays directory contents |
-| `del` | Deletes files. (Apparently broken?? My bad) |
 | `sdir` | Creates a new directory and changes into it |
 | `close` | Exits Bachav. |
 
@@ -38,9 +37,23 @@ bcv:
 
 Commands are entered directly after the prompt.
 
+## Compilation 
+
+Clone this repository and compile its source files to get the executables:
+
+```bash
+gcc main.c commands.c -o bcv 
+```
+
+## Version 
+
+**Current version**: `1_2026.11_r1-indev.feat`
+
+**Semver**: `v1.0.0`
+
 ## Known bugs
 
-- `del` just doesn't work
+- `del` (deletes files) just doesn't work
 - `sdir` prints `Something went wrong while trying to access the new directory.` even when no actual error happens
 
 ## Upcoming features
@@ -58,4 +71,7 @@ Bachav is currently a work in progress. Features, commands, and syntax may chang
 
 ## License
 
-All rights reserved
+Bachav is proprietary software. All rights to its source code and associated materials are reserved by the author.
+
+Viewing the source code does not grant permission to copy,
+modify, redistribute, or reuse it without explicit permission.
