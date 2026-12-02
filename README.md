@@ -21,7 +21,8 @@ This project is still under very early development, so bugs are to be expected.
 | `makef` | Creates files |
 | `ndir` | Creates directories |
 | `wipe` | Clears the terminal |
-| `showdir` | Displays directory contents |
+| `showdir` | Displays current directory |
+| `peek` | Lists directory contents |
 | `sdir` | Creates a new directory and changes into it |
 | `close` | Exits Bachav. |
 
@@ -60,7 +61,6 @@ gcc main.c commands.c -o bcv
 
 - `peek` showing the current directory without needing to type `peek .`
 - `+dir` flag for `del`
-- `+semver`flag for `version`
 - `!cols` parameter for `peek`
 - `command?` syntax to print command help
 - `help` command for general shell assistance
