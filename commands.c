@@ -79,13 +79,29 @@ bool del(int argc, char* argv[]) {
     if (HASFLAG(argc,argv,"+dir")) nempty = rmdir(argv[2]);
     if (nempty == -1) 
     {
-      DIR*dir = opendir(argv[2]);
-      if (!dir) {printf("Error: Directory '%s' does not exist, so it cannot be deleted\n"); return false;}
       struct dirent *entry;
-      while ((entry = readdir(dir)) != NULL) 
+      struct stat sb;
+      deletedir(argv[2]);
+    }
+  }
+}
+
+bool deletedir(char* pathname) {
+  if (!dir) {printf("Error: Directory '%s' does not exist, so it cannot be deleted\n"); return false;}
+  DIR*dir = opendir(pathname);
+  while ((entry = readdir(dir)) != NULL) 
+  {
+    if (stat(pathname, &sb) == 0 && S_ISDIR(sb.st_mode)) 
+    {
+      deletedir(pathname);
+    } 
+    else 
+    {
+      const char* name = entry->d_name;
+      if(remove(name) != 0 ) 
       {
-        const char* name = entry->d_name;
-        auto 
+        printf("Error: could not delete file in dir:\n");
+        perror(NULL);
       }
     }
   }
