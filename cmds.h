@@ -1,10 +1,12 @@
 #ifndef CMDS_H
 #define CMDS_H
-int makef(int argc, char* argv[]);
-int showdir(int argc, char* argv[]);
-void ndir(int argc, char* argv[]);
-void del(int argc, char*argv[]);
-void peek(int argc, char* argv[]);
-void goto_(int argc, char* argv[]);
-void sdir(int argc, char* argv[]);
+#include <stdbool.h>
+bool makef(int argc, char* argv[]);
+bool showdir(int argc, char* argv[]);
+bool ndir(int argc, char* argv[]);
+bool del(int argc, char*argv[]);
+bool peek(int argc, char* argv[]);
+bool goto_(int argc, char* argv[]);
+bool sdir(int argc, char* argv[]);
+bool cmdlst(int argc, char* argv[]);
 #endif

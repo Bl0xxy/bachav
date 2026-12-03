@@ -3,8 +3,6 @@
 #include <string.h>
 #include "cmds.h"
 #include <stdint.h>
-//#include <stdarg.h> 
-//^ just in case I need this one (?)
 #include <stdbool.h>
 void prt(const char* text) {
   printf("%s\n", text);
@@ -12,39 +10,40 @@ void prt(const char* text) {
 
 bool ver(int argc, char* argv[]) {
   if (argc == 1) {
-    const unsigned short G = 1;
+    const unsigned short G = 2;
     const unsigned short year = 2026;
     const unsigned short month = 11;
-    const unsigned short release = 1;
+    const unsigned short release = 2;
     const char*          state = "indev";
-    const char*          tag = "feat";
+    const char*          tag = "fix";
     printf("%hu_%hu.%hu_r%hu-%s.%s\n",
       G,  year, month, release,
       state, tag);
     return true;
   }
   else if (argc > 2) {
-    printf("version: Too many arguments (got %d, expected 1 or 0)", argc - 1);
+    printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
   else {
     char* arg = argv[1];
     if (arg[0] != '+') {
-      printf("Version: expected a flag\n");
+      printf("Error: expected a flag\n");
       return false;
     }
     else if (strcmp(arg, "+semver")==0) {
-      prt("v1.0.0 (indev)");
+      prt("v1.0.1 (indev)");
       return true;
     }
   }
 }
-//void wipe(void){prt("imagine like this did somethig");}
+bool wipe(int argc, char* argv[]){printf("\033[2J\033[H"); return true;}
+bool close(int argc, char* argv[]) { exit(1); return true;}
 int main(void) {
   char buffer[256];
   char* argv[64];
-
-  while (1) {
+  bool should_close = false;
+  while (!should_close) {
     int argc = 0;
     printf("bcv: ");
 
@@ -54,41 +53,35 @@ int main(void) {
     while (tok != NULL && argc < 63) {
       argv[argc++] = tok;
       tok = strtok(NULL, " \t\n");
-  }
-   argv[argc] = NULL;
-   if (argc == 0) continue;
-  /* printf("%d\n", argc);
-   for (int i = 0; i < argc; i++) {
-      printf("%d: %s\n", i, argv[i]);
-    } 
-*/
+    }
+    argv[argc] = NULL;
+    if (argc == 0) continue;
     // command dispatcher
-    /*typedef bool (*cmd)(int, char**);
-    struct command { const char* name; cmd func; const char* help; };
+    typedef bool (*cmd)(int, char**);
+    struct Command { const char* name; cmd func; const char* help; };
 
-    static const struct command commands[] = {
+    static const struct Command commands[] = {
       {"version", ver,     "Displays current Bachav version"},
       {"ndir",    ndir,    "Creates a new directory"},
       {"sdir",    sdir,    "Creates a new directory and makes it your new working directory"},
       {"del",     del,     "Deletes a file"},
       {"makef",   makef,   "Makes a new file"},
       {"goto",    goto_,   "Changes your current working directory"},
-      {"showdir", showdir, ""}
-    };*/
-    if (strcmp("showdir", argv[0]) == 0) showdir(argc, argv);
-    else if (strcmp("close", argv[0]) == 0){ prt("Bye!");  break; }
-    else if (strcmp("exit", argv[0]) == 0) prt("Error: 'exit' is not a recognized command. Did you mean 'close'?"); 
-    else if (strcmp("wipe", argv[0]) == 0) printf("\033[2J\033[H");
-    else if (strcmp("version", argv[0])==0) ver(argc, argv);
-    else if (strcmp("makef", argv[0])==0) makef(argc, argv);
-    else if (strcmp("ndir", argv[0])==0) ndir(argc, argv);
-    else if (strcmp("peek", argv[0])==0) peek(argc, argv);
-    else if (strcmp("del", argv[0])==0) del(argc, argv);
-    else if (strcmp("goto", argv[0])==0) goto_(argc, argv);
-    else if (strcmp("sdir", argv[0])==0) sdir(argc, argv);
-    else {
-      printf("Sorry, %s is not a command we recognize.\n", argv[0]);
+      {"showdir", showdir, "Prints current working directory"},
+      {"peek",    peek,    "Lists directory contents"},
+      {"wipe",    wipe,    "Wipes the terminal"},
+      {"cmdlst",  cmdlst,  "Prints a list of all current commands"},
+      {"close",   close,   "Closes the terminal"}
+    };
+    bool success = false;
+    for (size_t i = 0; i < sizeof(commands)/sizeof(commands[0]); i++) {
+      //if (strcmp(argv[0], "close") == 0) break;
+      if (strcmp(argv[0], commands[i].name) == 0) {
+        commands[i].func(argc,argv);
+        success = true;
+      }
     }
+    if (!success) printf("Sorry, %s is not a command we recognize.\n", argv[0]);
   }
   return 0;
 }

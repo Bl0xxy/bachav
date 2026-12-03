@@ -5,6 +5,7 @@
 #include <string.h>
 #include <dirent.h>
 #include <stdbool.h>
+#include <ftw.h>
 // helpers
 bool HASFLAG(int argc, char* argv[], char* flag) {
   for (int i = 0; i < argc; i++) {
@@ -12,19 +13,9 @@ bool HASFLAG(int argc, char* argv[], char* flag) {
   } return false;
 }
 
-/*bool HASPARAM(int argc, char* argv[], char* param) {
-  char* current;
-  int count = 0;
-
-  for (int i = 0; i < argc; i++) {
-    current = argv[i];
-    if (current[0] == '!'))
-  }
-}*/
-
 bool makef(int argc, char* argv[]) {
   if (argc != 2) {
-    printf("Error: Expected 1 parameter, got %d\n", argc - 1);
+    printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
   FILE*file = fopen(argv[1], "w");
@@ -42,7 +33,7 @@ bool makef(int argc, char* argv[]) {
 bool showdir(int argc, char* argv[]) {
   char cwd[512];
   if (getcwd(cwd, sizeof(cwd)) != NULL) {
-    printf("Currenct directory: %s\n", cwd);
+    printf("Current directory: %s\n", cwd);
     return true;
   } else {
     printf("Error: Could not retrieve current working directory\n");
@@ -52,7 +43,7 @@ bool showdir(int argc, char* argv[]) {
 
 bool ndir(int argc, char* argv[]) {
   if (argc != 2) {
-    printf("Error: Expected 1 parameter, got %d\n", argc - 1);
+    printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
   int result = mkdir(argv[1], 0755);
@@ -61,38 +52,48 @@ bool ndir(int argc, char* argv[]) {
 }
 
 bool del(int argc, char* argv[]) {
-  if (argc != 2) {
-    printf("Error: Expected 1 parameter, got %d\n", argc - 1);
+  if (argc != 2 && !HASFLAG(argc,argv,"+dir")) {
+    printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
   char* flag = NULL;
   char* toDEL = NULL;
-  /*int check = CHECKFLAGS(argc, argv);
-  if (check == -1) toDEL = argv[1];
-  else flag = argv[FLAGPOS(argc, argv)];*/
-  /* if (strcmp(flag, "+d") == 0 || strcmp(flag, "+dir") == 0) { 
-    //  int result = rmdir(toDEL);
-    //  if (result == 1) {
-    //    printf("Error: Could not delete directory '%s' because it is not empty\n", toDEL);
-    //  }
-      /*  DIR*dir = opendir(toDEL);
-      if (!dir) {
-        printf("Error: Could not delete directory '%s' because it does not exist\n");
-	   break;
-      }
-    */
-    // }
+  if (HASFLAG(argc,argv,"+dir")) {
+    flag = "+dir";
+  }
+  if (!HASFLAG(argc,argv,"+dir") && argc == 3) {
+    toDEL = argv[1];
+  }
   if (flag == NULL) {
     if(remove(toDEL) != 0 ) {
-      printf("Error: could not delete specified file\n");
+      printf("Error: could not delete specified file:\n");
+      perror(NULL);
       return false;
-    } else return true;
+    } else {
+      printf("Successfully deleted '%s'\n");
+      return true;
+    }
+  }
+  else {
+    int nempty;
+    if (HASFLAG(argc,argv,"+dir")) nempty = rmdir(argv[2]);
+    if (nempty == -1) 
+    {
+      DIR*dir = opendir(argv[2]);
+      if (!dir) {printf("Error: Directory '%s' does not exist, so it cannot be deleted\n"); return false;}
+      struct dirent *entry;
+      while ((entry = readdir(dir)) != NULL) 
+      {
+        const char* name = entry->d_name;
+        auto 
+      }
+    }
   }
 }
 
 bool peek(int argc, char *argv[]) {
   if (argc < 2) {
-    printf("Error: Expected 1 parameter, got %d\n", argc - 1);
+    printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
   bool flag = HASFLAG(argc,argv,"+long");
@@ -129,7 +130,7 @@ bool peek(int argc, char *argv[]) {
 }
 bool goto_(int argc, char* argv[]) {
   if (argc != 2) {
-    printf("Error: Expected 1 parameter, got %d\n", argc - 1);
+    printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
   if (chdir(argv[1]) != 0) {
@@ -141,7 +142,7 @@ bool goto_(int argc, char* argv[]) {
 
 bool sdir(int argc, char* argv[]) {
   if (argc != 2) {
-    printf("Error: Expected 1 parameter, got %d\n", argc - 1);
+    printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
   if (!ndir(argc, argv)) {
@@ -152,4 +153,34 @@ bool sdir(int argc, char* argv[]) {
     printf("Something went wrong while trying to access the new directory.\n");
     return false;
   }
+  return true;
+}
+
+bool cmdlst(int argc, char* argv[]) {
+  char* cmds[8] = {
+    "version", 
+    "makef", 
+    "showdir",
+    "ndir",
+    "del",
+    "peek",
+    "goto",
+    "sdir"
+  };
+  char* help[8] = { 
+    "Displays current shell version", 
+    "Creates a file",
+    "Prints current working directory",
+    "Creates a new directory",
+    "Deletes a file/directory (CURRENTLY NOT WORKING!!)",
+    "Lists directory contents",
+    "Changes current working directory",
+    "Creates a new directory and changes into it"
+  };
+  if (argc == 1) {
+    for (int i = 0; i < 8; i++) {
+      printf("%s: %s\n", cmds[i], help[i]);
+    }
+  } 
+  return true;
 }
