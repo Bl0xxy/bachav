@@ -48,9 +48,9 @@ gcc main.c commands.c -o bcv
 
 ## Version 
 
-**Current version**: `1_2026.11_r1-indev.feat`
+**Current version**: `2_2026.11_r2-indev.fix`
 
-**Semver**: `v1.0.0`
+**Semver**: `v1.0.1`
 
 ## Known bugs
 
@@ -65,9 +65,6 @@ gcc main.c commands.c -o bcv
 - `command?` syntax to print command help
 - `help` command for general shell assistance
 
-## Development
-
-Bachav is currently a work in progress. Features, commands, and syntax may change between versions.
 
 ## License
 
