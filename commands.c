@@ -6,7 +6,7 @@
 #include <dirent.h>
 #include <stdbool.h>
 #include <ftw.h>
-// helpers
+// helper
 bool HASFLAG(int argc, char* argv[], char* flag) {
   for (int i = 0; i < argc; i++) {
     if (strcmp(flag, argv[i]) == 0) return true;
@@ -70,22 +70,24 @@ bool del(int argc, char* argv[]) {
       perror(NULL);
       return false;
     } else {
-      printf("Successfully deleted '%s'\n");
+      printf("Successfully deleted '%s'\n", toDEL);
       return true;
     }
   }
   else {
     int nempty;
     if (HASFLAG(argc,argv,"+dir")) nempty = rmdir(argv[2]);
+    /*printf("DEBUG : argv[2] = %s", argv[2]);
+    printf("DEBUG : nempty = %d", nempty);*/
     if (nempty == -1) 
     {
       DIR*dir = opendir(argv[2]);
-      if (!dir) {printf("Error: Directory '%s' does not exist, so it cannot be deleted\n"); return false;}
+      if (!dir) {printf("Error: Directory '%s' does not exist, so it cannot be deleted\n", argv[2]); return false;}
       struct dirent *entry;
       while ((entry = readdir(dir)) != NULL) 
       {
         const char* name = entry->d_name;
-        auto 
+        //auto 
       }
     }
   }
