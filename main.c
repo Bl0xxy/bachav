@@ -10,12 +10,12 @@ void prt(const char* text) {
 
 bool ver(int argc, char* argv[]) {
   if (argc == 1) {
-    const unsigned short G = 2;
+    const unsigned short G = 3;
     const unsigned short year = 2026;
-    const unsigned short month = 11;
-    const unsigned short release = 2;
+    const unsigned short month = 12;
+    const unsigned short release = 1;
     const char*          state = "indev";
-    const char*          tag = "fix";
+    const char*          tag = "feat";
     printf("%hu_%hu.%hu_r%hu-%s.%s\n",
       G,  year, month, release,
       state, tag);
