@@ -20,11 +20,13 @@ This project is still under very early development, so bugs are to be expected.
 |---|---|
 | `makef` | Creates files |
 | `ndir` | Creates directories |
-| `wipe` | Clears the terminal |
 | `showdir` | Displays current directory |
 | `peek` | Lists directory contents |
 | `sdir` | Creates a new directory and changes into it |
 | `close` | Exits Bachav. |
+| `goto` | Changes current working directory |
+| `del` | Deletes files and directories |
+| `shortcut` | Creates a shortcut for a directory |
 
 *Command availability and functionality may change during development.*
 
@@ -33,34 +35,32 @@ This project is still under very early development, so bugs are to be expected.
 Bachav uses the following command prompt:
 
 ```text
-bcv: 
+bcv@directory -> 
 ```
 
 Commands are entered directly after the prompt.
 
 ## Compilation 
 
-Clone this repository and compile its source files to get the executables:
+Clone this repository and compile its source files to get the executable:
 
 ```bash
-gcc main.c commands.c -o bcv 
+gcc *.c -o bachav
 ```
 
 ## Version 
 
-**Current version**: `2_2026.11_r2-indev.fix`
+**Current version**: `2_2026.12_r1-indev.feat`
 
-**Semver**: `v1.0.1`
+**Semver**: `v1.1.0`
 
 ## Known bugs
 
-- `del` (deletes files) just doesn't work
-- `sdir` prints `Something went wrong while trying to access the new directory.` even when no actual error happens
+- `peek +dir` prevents you from using `peek` again
 
 ## Upcoming features
 
 - `peek` showing the current directory without needing to type `peek .`
-- `+dir` flag for `del`
 - `!cols` parameter for `peek`
 - `command?` syntax to print command help
 - `help` command for general shell assistance
