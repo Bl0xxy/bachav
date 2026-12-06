@@ -9,4 +9,5 @@ bool peek(int argc, char* argv[]);
 bool goto_(int argc, char* argv[]);
 bool sdir(int argc, char* argv[]);
 bool cmdlst(int argc, char* argv[]);
+bool shortcut(int argc, char* argv[]);
 #endif
