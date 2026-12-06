@@ -1,17 +1,12 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <string.h>
 #include <dirent.h>
-#include <stdbool.h>
-#include <ftw.h>
-// helper
-bool HASFLAG(int argc, char* argv[], char* flag) {
-  for (int i = 0; i < argc; i++) {
-    if (strcmp(flag, argv[i]) == 0) return true;
-  } return false;
-}
+#include <limits.h>
+#include "helpers.h"
 
 bool makef(int argc, char* argv[]) {
   if (argc != 2) {
@@ -51,73 +46,108 @@ bool ndir(int argc, char* argv[]) {
   else { printf("Sucessfully created directory '%s'\n", argv[1]); return true;  }
 }
 
-bool del(int argc, char* argv[]) {
-  if (argc != 2 && !HASFLAG(argc,argv,"+dir")) {
+bool del(int argc, char* argv[])
+{
+  if (HASFLAG(argc, argv, "+dir")) {
+    if (argc != 3) {
+      printf("Error: Expected 'del +dir <directory>'\n");
+      return false;
+    }
+    if (!deletedir(argv[2])) return false;
+    printf("Successfully deleted directory '%s'\n", argv[2]);
+    return true;
+  }
+
+  if (argc != 2) {
     printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
-  char* flag = NULL;
-  char* toDEL = NULL;
-  if (HASFLAG(argc,argv,"+dir")) {
-    flag = "+dir";
+
+  if (remove(argv[1]) != 0) {
+    printf("Error: could not delete specified file:\n");
+    perror(NULL);
+    return false;
   }
-  if (!HASFLAG(argc,argv,"+dir") && argc == 3) {
-    toDEL = argv[1];
-  }
-  if (flag == NULL) {
-    if(remove(toDEL) != 0 ) {
-      printf("Error: could not delete specified file:\n");
-      perror(NULL);
-      return false;
-    } else {
-      printf("Successfully deleted '%s'\n", toDEL);
-      return true;
-    }
-  }
-  else {
-    int nempty;
-    if (HASFLAG(argc,argv,"+dir")) nempty = rmdir(argv[2]);
-    /*printf("DEBUG : argv[2] = %s", argv[2]);
-    printf("DEBUG : nempty = %d", nempty);*/
-    if (nempty == -1) 
-    {
-      DIR*dir = opendir(argv[2]);
-      if (!dir) {printf("Error: Directory '%s' does not exist, so it cannot be deleted\n", argv[2]); return false;}
-      struct dirent *entry;
-      while ((entry = readdir(dir)) != NULL) 
-      {
-        const char* name = entry->d_name;
-        //auto 
-      }
-    }
-  }
+  printf("Successfully deleted '%s'\n", argv[1]);
+  return true;
 }
 
-bool peek(int argc, char *argv[]) {
+bool peek(int argc, char *argv[]) 
+{
   if (argc < 2) {
     printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
-  bool flag = HASFLAG(argc,argv,"+long");
-  DIR *dir = HASFLAG(argc,argv,"+long") ? opendir(argv[2]) : opendir(argv[1]);
-  if (!dir) {
-    printf("Error: could not peek inside '%s'\n", argv[1]);
+  //printf("DEBUG-1: argc =%d\n", argc);
+  bool hasflags = HASFLAGS(argc,argv);
+  bool flagLONG = HASFLAG(argc,argv,"+long");
+  bool flagDIR = HASFLAG(argc,argv,"+dir");
+  short flagCOUNT = HOWMANYFLAGS(argc,argv);
+  DIR *dir = NULL;
+  if (flagCOUNT == 0) 
+  {
+    dir = opendir(argv[1]);
+  }
+  else if (flagCOUNT == 1 && argc != 3)
+  {
+    //puts("DEBUG-3 : in that one else if block");
+    //printf("DEBUG-4: argc =%d\n", argc);
+    printf("Error: Expected 2 arguments, got %d\n", argc-1);
     return false;
   }
-   if (flag) printf("Showing contents of '%s'\n", argv[2]);
-   else printf("Showing contents of '%s'\n", argv[1]);
+  else if (flagCOUNT == 1) {
+    dir = opendir(argv[2]);
+  }
+  else if (flagCOUNT >= 2){
+    puts("Error: Too many flags");
+    return false;
+  }
+  if (!dir) {
+    printf("Error: could not peek inside '%s'\n", argv[1]);
+    perror(NULL);
+    return false;
+  }
+  if (flagCOUNT == 1 && argc == 3) 
+  {
+    //printf("DEBUG-2: argc =%d\n", argc);
+    printf("Showing contents of '%s'\n", argv[2]);
+  }
+   else if (flagCOUNT == 0) printf("Showing contents of '%s'\n", argv[1]);
+   else if (flagCOUNT > 1) 
+    {
+      puts("Error: Too many flags");
+      return false;
+    }
   struct dirent *entry;
   int i = 0;
-  if (flag) {
+  if (flagLONG) {
     while ((entry = readdir(dir)) != NULL) {
       if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) continue;
       printf("%s\n", entry->d_name);
     } 
     return true;
-  } else {
+  } 
+  else if (flagDIR)
+  {
+    char path[PATH_MAX];
+    while ((entry = readdir(dir)) != NULL) 
+    {
+      struct stat sb;
+      if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) continue;
+      snprintf(path, sizeof path, "%s/%s", argv[2], entry->d_name);
+      if (stat(entry->d_name, &sb) == -1) {
+        continue;
+      }
+
+      if (!S_ISDIR(sb.st_mode)) continue;
+      printf("%s\n", entry->d_name);
+    }
+  }
+  else 
+  {
     while ((entry = readdir(dir)) != NULL) {
       if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) continue;
-      printf(" %s", entry->d_name);
+      printf("%s", entry->d_name);
       i++;
       if (i % 6 != 0) {
         printf("  ");
@@ -159,7 +189,7 @@ bool sdir(int argc, char* argv[]) {
 }
 
 bool cmdlst(int argc, char* argv[]) {
-  char* cmds[8] = {
+  char* cmds[9] = {
     "version", 
     "makef", 
     "showdir",
@@ -167,22 +197,58 @@ bool cmdlst(int argc, char* argv[]) {
     "del",
     "peek",
     "goto",
-    "sdir"
+    "sdir",
+    "shortcut"
   };
-  char* help[8] = { 
+  char* help[9] = { 
     "Displays current shell version", 
     "Creates a file",
     "Prints current working directory",
     "Creates a new directory",
-    "Deletes a file/directory (CURRENTLY NOT WORKING!!)",
+    "Deletes a file/directory",
     "Lists directory contents",
     "Changes current working directory",
-    "Creates a new directory and changes into it"
+    "Creates a new directory and changes into it",
+    "!!!! Creates a shortcut for a directory (!! DOESN'T WORK YET !!)"
   };
   if (argc == 1) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 9; i++) {
       printf("%s: %s\n", cmds[i], help[i]);
     }
   } 
   return true;
+}
+
+bool shortcut(int argc, char* argv[])
+{
+  // ---- syntax: shortcut define name dirpath | shortcut list 
+  bool define;
+  bool list;
+  if (argc == 3 && strcmp(argv[1], "define")) 
+  { 
+    define = true;
+  } 
+  else if (argc == 2 && strcmp(argv[2], "list")) {
+    FILE*tuvieja = fopen("./data/shrx.bvs", "r");
+    if (tuvieja == NULL)
+    {
+      printf("Error: No shortcuts saved yet.\n");
+      return false;
+    }
+    char line[4100];
+    while (fgets(line, sizeof line, tuvieja) != NULL)
+    {
+      printf("%s\n", line);
+    }
+    fclose(tuvieja);
+  }
+  if (define) 
+  {
+    bool succeeded = WSHORT(argv[2], argv[3]);
+    if (!succeeded) 
+    {
+      puts("Something went wrong trying to save your shortcut");
+      return false;
+    }
+  }
 }

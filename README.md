@@ -26,7 +26,6 @@ This project is still under very early development, so bugs are to be expected.
 | `close` | Exits Bachav. |
 | `goto` | Changes current working directory |
 | `del` | Deletes files and directories |
-| `shortcut` | Creates a shortcut for a directory |
 
 *Command availability and functionality may change during development.*
 
@@ -50,21 +49,16 @@ gcc *.c -o bachav
 
 ## Version 
 
-**Current version**: `2_2026.12_r1-indev.feat`
-
-**Semver**: `v1.1.0`
+**Current version**: `v1.2.0` | `3_2026.12_r2-indev.feat`
 
 ## Known bugs
 
-- `peek +dir` prevents you from using `peek` again
+There are no bugs in this version that I am aware of (hooray!)
 
 ## Upcoming features
 
-- `peek` showing the current directory without needing to type `peek .`
-- `!cols` parameter for `peek`
+- `peek` showing the current directory without needing to type `peek .``
 - `command?` syntax to print command help
-- `help` command for general shell assistance
-
 
 ## License
 
