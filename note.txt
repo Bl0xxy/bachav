@@ -1,0 +1,6 @@
+(Assumptions will be updated as I write changes. If you accept my assumptions, mark them with an *asterisk.)
+
+In my refactors, the following assumptions are made:
+
+1. You are using a compiler that supports GNU C Language Extensions & the C23 Standard
+
