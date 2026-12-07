@@ -158,6 +158,8 @@ bool peek(int argc, char *argv[])
     return true;
   }
   closedir(dir);
+  return true; /* I assume this function is meant to return true by default?
+                    - Bl0xxy */
 }
 bool goto_(int argc, char* argv[]) {
   if (argc != 2) {
@@ -250,4 +252,6 @@ bool shortcut(int argc, char* argv[])
       return false;
     }
   }
+  return true; /* I assume this function is meant to return true by default?
+                    - Bl0xxy */
 }
