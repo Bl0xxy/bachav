@@ -4,28 +4,41 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <unistd.h>
+#include <limits.h>
 #include "commands.h"
 
+static constexpr char fmt1_prompt_cwd[] = "bcv@%s -> ";
+static constexpr char msg_prompt_no_cwd[] = "bcv@:< -> ";
+
+static constexpr char fmt1_unrecognized_command[] = "Sorry, %s is not a command we recognize.\n";
+static constexpr char fmt2_help_output[] = "%s: %s\n";
+
+static constexpr char arg_delim[] = " \t\n";
+static constexpr char help_char = '?';
+
+static constexpr size_t input_buffer_size = 256;
+static constexpr size_t max_arguments = 64;
+
 int main(void) {
-  char buffer[256];
-  char* argv[64];
-  bool should_close = false;
+  char buffer[input_buffer_size];
+  char* argv[max_arguments];
 
-  while (!should_close) {
+  while (true) {
     int argc = 0;
-    char cwd[4096];
-    if (getcwd(cwd, sizeof(cwd)) != NULL)
-      printf("bcv@%s -> ", cwd);
-    else
-      printf("bcv@:< -> ");
+    char cwd[PATH_MAX];
 
-    if (fgets(buffer, sizeof(buffer), stdin) == NULL)
+    if (getcwd(cwd, sizeof cwd) != nullptr)
+      printf(fmt1_prompt_cwd, cwd);
+    else
+      printf(msg_prompt_no_cwd);
+
+    if (fgets(buffer, sizeof buffer, stdin) == nullptr)
       break;
     
-    char* tok = strtok(buffer, " \t\n");
-    while (tok != NULL && argc < 63) {
+    char* tok = strtok(buffer, arg_delim);
+    while (tok != nullptr && argc < max_arguments - 1) {
       argv[argc++] = tok;
-      tok = strtok(NULL, " \t\n");
+      tok = strtok(nullptr, arg_delim);
     }
 
     argv[argc] = NULL;
@@ -39,14 +52,14 @@ int main(void) {
         break;
 
     if (cmd_index >= builtin_commands_length) {
-      printf("Sorry, %s is not a command we recognize.\n", argv[0]);
+      printf(fmt1_unrecognized_command, argv[0]);
       continue;
     }
 
     auto cmd = builtin_commands[cmd_index];
 
-    if (argv[1][0] == '?')
-      printf("%s: %s\n", cmd.name, cmd.help);
+    if (argv[1][0] == help_char)
+      printf(fmt2_help_output, cmd.name, cmd.help);
     else
       cmd.func(argc, argv);
   }

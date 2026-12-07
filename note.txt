@@ -7,8 +7,17 @@ In my refactors, the following should be noted:
   - use `sizeof` as a keyword
   - use `constexpr` variables
   - use `auto` keyword for type deduction
+  - use C23's `nullptr` in place of the traditional NULL macro
     
 2. I replace your prt(const char *) utility with the builtin C functions puts(const char *) which functions identically.
 
 3. I rename cmds.h to commands.h to maintain consistency with commands.c
+
+4. I rename functions, specifically in helpers.c/helpers.h in order to maintain consistency with standard C naming conventions. This is optional and can change if you define your own personal guidelines or conventions for Bachav shell.
+
+5. I remove the boolean should_close as it had no impact or function on the execution.
+
+6A. I replace magic numbers with constants in order to prevent future bugs and increase consistency.
+6B. I replace output messages with defined constant messages to more cleanly organize messages and make future refactors easier.
+  - In these, msg_ prefixes indicate a raw message, and fmtx_ prefixes (e.g. fmt0_, fmt1_) indicate a format for printf to follow with X arguments.
 
