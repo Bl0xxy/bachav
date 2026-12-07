@@ -5,9 +5,11 @@
 #include <string.h>
 #include <dirent.h>
 #include <limits.h>
+#include <stdlib.h>
 #include "helpers.h"
+#include "commands.h"
 
-bool makef(int argc, char* argv[]) {
+bool cmd_makef(int argc, char* argv[]) {
   if (argc != 2) {
     printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
@@ -27,7 +29,7 @@ bool makef(int argc, char* argv[]) {
   return false;
 }
 
-bool showdir(int argc, char* argv[]) {
+bool cmd_showdir(int argc, char* argv[]) {
   char cwd[512];
 
   if (getcwd(cwd, sizeof(cwd)) != NULL) {
@@ -39,7 +41,7 @@ bool showdir(int argc, char* argv[]) {
   }
 }
 
-bool ndir(int argc, char* argv[]) {
+bool cmd_ndir(int argc, char* argv[]) {
   if (argc != 2) {
     printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
@@ -55,7 +57,7 @@ bool ndir(int argc, char* argv[]) {
   }
 }
 
-bool del(int argc, char* argv[]) {
+bool cmd_del(int argc, char* argv[]) {
   if (HASFLAG(argc, argv, "+dir")) {
     if (argc != 3) {
       printf("Error: Expected 'del +dir <directory>'\n");
@@ -84,7 +86,7 @@ bool del(int argc, char* argv[]) {
   return true;
 }
 
-bool peek(int argc, char *argv[]) {
+bool cmd_peek(int argc, char *argv[]) {
   if (argc < 2) {
     printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
@@ -182,7 +184,7 @@ bool peek(int argc, char *argv[]) {
                     - Bl0xxy */
 }
 
-bool goto_(int argc, char* argv[]) {
+bool cmd_goto_(int argc, char* argv[]) {
   if (argc != 2) {
     printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
@@ -196,18 +198,18 @@ bool goto_(int argc, char* argv[]) {
   return true;
 }
 
-bool sdir(int argc, char* argv[]) {
+bool cmd_sdir(int argc, char* argv[]) {
   if (argc != 2) {
     printf("Error: Expected 1 argument, got %d\n", argc - 1);
     return false;
   }
 
-  if (!ndir(argc, argv)) {
+  if (!cmd_ndir(argc, argv)) {
     printf("Something went wrong while making the new directory.\n");
     return false;
   }
 
-  if (!goto_(argc, argv)) {
+  if (!cmd_goto_(argc, argv)) {
     printf("Something went wrong while trying to access the new directory.\n");
     return false;
   }
@@ -215,7 +217,7 @@ bool sdir(int argc, char* argv[]) {
   return true;
 }
 
-bool cmdlst(int argc, char* argv[]) {
+bool cmd_cmdlst(int argc, char* argv[]) {
   char* cmds[9] = {
     "version", 
     "makef", 
@@ -249,7 +251,7 @@ bool cmdlst(int argc, char* argv[]) {
   return true;
 }
 
-bool shortcut(int argc, char* argv[]) {
+bool cmd_shortcut(int argc, char* argv[]) {
   // ---- syntax: shortcut define name dirpath | shortcut list 
   bool define;
   bool list;
@@ -281,4 +283,44 @@ bool shortcut(int argc, char* argv[]) {
   return true; /* I assume this function is meant to return true by default?
                     - Bl0xxy */
 }
+
+bool cmd_ver(int argc, char* argv[]) {
+  if (argc == 1) {
+    puts("v1.2.0 (indev)");
+    return true;
+  } else if (argc > 2) {
+    printf("Error: Expected 1 argument, got %d\n", argc - 1);
+    return false;
+  } else {
+    char* arg = argv[1];
+    if (arg[0] != '+') {
+      printf("Error: expected a flag\n");
+      return false;
+    } else {
+      const unsigned short G       = 3;
+      const unsigned short year    = 2026;
+      const unsigned short month   = 12;
+      const unsigned short release = 2;
+      const char*          state   = "indev";
+      const char*          tag     = "feat";
+
+      printf("%hu_%hu.%hu_r%hu-%s.%s\n",
+        G,  year, month, release,
+        state, tag);
+
+      return true;
+    }
+  }
+}
+
+bool cmd_close(int argc, char* argv[]) {
+  exit(1);
+  return true;
+}
+
+// bool cmd_wipe(int argc, char* argv[]) {
+//   printf("\033[2J\033[H");
+//   return true;
+// }
+
 

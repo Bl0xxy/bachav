@@ -1,6 +1,14 @@
 (Assumptions will be updated as I write changes. If you accept my assumptions, mark them with an *asterisk.)
 
-In my refactors, the following assumptions are made:
+In my refactors, the following should be noted:
 
-1. You are using a compiler that supports GNU C Language Extensions & the C23 Standard
+1. I assume that you use a compiler that supports C23, allowing me to, only under C23 compilation,
+  - remove redundant stdbool.h includes 
+  - use `sizeof` as a keyword
+  - use `constexpr` variables
+  - use `auto` keyword for type deduction
+    
+2. I replace your prt(const char *) utility with the builtin C functions puts(const char *) which functions identically.
+
+3. I rename cmds.h to commands.h to maintain consistency with commands.c
 
