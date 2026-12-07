@@ -218,35 +218,11 @@ bool cmd_sdir(int argc, char* argv[]) {
 }
 
 bool cmd_cmdlst(int argc, char* argv[]) {
-  char* cmds[9] = {
-    "version", 
-    "makef", 
-    "showdir",
-    "ndir",
-    "del",
-    "peek",
-    "goto",
-    "sdir",
-    "shortcut"
-  };
-
-  char* help[9] = { 
-    "Displays current shell version", 
-    "Creates a file",
-    "Prints current working directory",
-    "Creates a new directory",
-    "Deletes a file/directory",
-    "Lists directory contents",
-    "Changes current working directory",
-    "Creates a new directory and changes into it",
-    "!!!! Creates a shortcut for a directory (!! DOESN'T WORK YET !!)"
-  };
-
   if (argc != 1)
     return true;
 
   for (int i = 0; i < 9; i++)
-    printf("%s: %s\n", cmds[i], help[i]);
+    printf("%s: %s\n", builtin_commands[i].name, builtin_commands[i].help);
 
   return true;
 }
@@ -314,7 +290,7 @@ bool cmd_ver(int argc, char* argv[]) {
 }
 
 bool cmd_close(int argc, char* argv[]) {
-  exit(1);
+  exit(EXIT_SUCCESS);
   return true;
 }
 

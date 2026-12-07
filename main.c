@@ -58,7 +58,7 @@ int main(void) {
 
     auto cmd = builtin_commands[cmd_index];
 
-    if (argv[1][0] == help_char)
+    if (argc > 1 && argv[1][0] == help_char)
       printf(fmt2_help_output, cmd.name, cmd.help);
     else
       cmd.func(argc, argv);
