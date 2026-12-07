@@ -4,7 +4,6 @@
 #include "cmds.h"
 #include <stdint.h>
 #include <stdbool.h>
-#include "helpers.h"
 #include <unistd.h>
 void prt(const char* text) {
   printf("%s\n", text);
