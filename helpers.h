@@ -1,10 +1,10 @@
 #ifndef HELPERS_H
 #define HELPERS_H
 
-bool HASFLAG(int argc, char* argv[], char* flag);
-bool HASFLAGS(int argc, char* argv[]);
-short HOWMANYFLAGS(int argc, char* argv[]);
-bool deletedir(const char* pathname);
-bool WSHORT(const char* name, const char* dir);
+bool has_flag(int argc, char* argv[], char* flag);
+bool check_flags_present(int argc, char* argv[]);
+short get_flag_count(int argc, char* argv[]);
+bool delete_dir(const char* pathname);
+bool write_shortcut(const char* name, const char* dir);
 
 #endif
