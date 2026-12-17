@@ -6,7 +6,7 @@
 #include <string.h>
 #include <limits.h>
 
-bool HASFLAG(int argc, char* argv[], char* flag) {
+bool has_flag(int argc, char* argv[], char* flag) {
     for (int i = 0; i < argc; i++)
       if (strcmp(flag, argv[i]) == 0)
           return true;
@@ -14,7 +14,7 @@ bool HASFLAG(int argc, char* argv[], char* flag) {
     return false;
 }
 
-bool HASFLAGS(int argc, char* argv[]) {
+bool check_flags_present(int argc, char* argv[]) {
     char* current;
 
     for (int i = 0; i < argc; i++) {
@@ -26,7 +26,7 @@ bool HASFLAGS(int argc, char* argv[]) {
     return false;
 }
 
-short HOWMANYFLAGS(int argc, char* argv[]) {
+short get_flag_count(int argc, char* argv[]) {
     short count = 0;
     char* current;
 
@@ -39,7 +39,7 @@ short HOWMANYFLAGS(int argc, char* argv[]) {
     return count;
 }
 
-bool deletedir(const char* pathname) {
+bool delete_dir(const char* pathname) {
     DIR* dir = opendir(pathname);
     if (!dir) {
         printf("Error: could not open directory '%s':\n", pathname);
@@ -65,7 +65,7 @@ bool deletedir(const char* pathname) {
         }
 
         if (S_ISDIR(sb.st_mode)) {
-            if (!deletedir(path)) {
+            if (!delete_dir(path)) {
                 closedir(dir);
                 return false;
             }
@@ -88,7 +88,7 @@ bool deletedir(const char* pathname) {
     return true;
 }
 
-bool WSHORT(const char* name, const char* dir) {
+bool write_shortcut(const char* name, const char* dir) {
     FILE* f = fopen("./data/shrx.bvs", "a");
 
     if (f == NULL) {

@@ -17,7 +17,7 @@ bool cmd_makef(int argc, char* argv[]) {
 
     FILE* file = fopen(argv[1], "w");
 
-    if (file == NULL) {
+    if (file == nullptr) {
         printf("Unknown error creating file\n");
         return false;
     } else {
@@ -32,7 +32,7 @@ bool cmd_makef(int argc, char* argv[]) {
 bool cmd_showdir(int argc, char* argv[]) {
     char cwd[512];
 
-    if (getcwd(cwd, sizeof(cwd)) != NULL) {
+    if (getcwd(cwd, sizeof(cwd)) != nullptr) {
         printf("Current directory: %s\n", cwd);
         return true;
     } else {
@@ -58,13 +58,13 @@ bool cmd_ndir(int argc, char* argv[]) {
 }
 
 bool cmd_del(int argc, char* argv[]) {
-    if (HASFLAG(argc, argv, "+dir")) {
+    if (has_flag(argc, argv, "+dir")) {
         if (argc != 3) {
             printf("Error: Expected 'del +dir <directory>'\n");
             return false;
         }
 
-        if (!deletedir(argv[2]))
+        if (!delete_dir(argv[2]))
             return false;
 
         printf("Successfully deleted directory '%s'\n", argv[2]);
@@ -78,7 +78,7 @@ bool cmd_del(int argc, char* argv[]) {
 
     if (remove(argv[1]) != 0) {
         printf("Error: could not delete specified file:\n");
-        perror(NULL);
+        perror(nullptr);
         return false;
     }
 
@@ -94,56 +94,56 @@ bool cmd_peek(int argc, char *argv[]) {
 
     //printf("DEBUG-1: argc =%d\n", argc);
 
-    bool hasflags = HASFLAGS(argc,argv);
-    bool flagLONG = HASFLAG(argc,argv,"+long");
-    bool flagDIR = HASFLAG(argc,argv,"+dir");
-    short flagCOUNT = HOWMANYFLAGS(argc,argv);
-    DIR *dir = NULL;
+    bool hasflags = check_flags_present(argc, argv);
+    bool flag_long = has_flag(argc, argv, "+long");
+    bool flag_dir = has_flag(argc, argv, "+dir");
+    short flag_count = get_flag_count(argc, argv);
+    DIR *dir = nullptr;
 
-    if (flagCOUNT == 0) {
+    if (flag_count == 0) {
         dir = opendir(argv[1]);
-    } else if (flagCOUNT == 1 && argc != 3) {
+    } else if (flag_count == 1 && argc != 3) {
         //puts("DEBUG-3 : in that one else if block");
         //printf("DEBUG-4: argc =%d\n", argc);
         printf("Error: Expected 2 arguments, got %d\n", argc-1);
         return false;
-    } else if (flagCOUNT == 1) {
+    } else if (flag_count == 1) {
         dir = opendir(argv[2]);
-    } else if (flagCOUNT >= 2){
+    } else if (flag_count >= 2){
         puts("Error: Too many flags");
         return false;
     }
 
     if (!dir) {
         printf("Error: could not peek inside '%s'\n", argv[1]);
-        perror(NULL);
+        perror(nullptr);
         return false;
     }
 
-    if (flagCOUNT == 1 && argc == 3) {
+    if (flag_count == 1 && argc == 3) {
         //printf("DEBUG-2: argc =%d\n", argc);
         printf("Showing contents of '%s'\n", argv[2]);
-    } else if (flagCOUNT == 0) {
+    } else if (flag_count == 0) {
         printf("Showing contents of '%s'\n", argv[1]);
-    } else if (flagCOUNT > 1) {
+    } else if (flag_count > 1) {
         puts("Error: Too many flags");
         return false;
     }
 
     struct dirent *entry;
     int i = 0;
-    if (flagLONG) {
-        while ((entry = readdir(dir)) != NULL) {
+    if (flag_long) {
+        while ((entry = readdir(dir)) != nullptr) {
             if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
                 continue;
             printf("%s\n", entry->d_name);
         }
 
         return true;
-    } else if (flagDIR) {
+    } else if (flag_dir) {
         char path[PATH_MAX];
 
-        while ((entry = readdir(dir)) != NULL) {
+        while ((entry = readdir(dir)) != nullptr) {
             struct stat sb;
             if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
                 continue;
@@ -158,7 +158,7 @@ bool cmd_peek(int argc, char *argv[]) {
             printf("%s\n", entry->d_name);
         }
     } else {
-        while ((entry = readdir(dir)) != NULL) {
+        while ((entry = readdir(dir)) != nullptr) {
             if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
                 continue;
 
@@ -233,21 +233,21 @@ bool cmd_shortcut(int argc, char* argv[]) {
     if (argc == 3 && strcmp(argv[1], "define")) {
         define = true;
     } else if (argc == 2 && strcmp(argv[2], "list")) {
-        FILE* tuvieja = fopen("./data/shrx.bvs", "r");
-        if (tuvieja == NULL) {
+        FILE* shortcut_file = fopen("./data/shrx.bvs", "r");
+        if (shortcut_file == nullptr) {
             printf("Error: No shortcuts saved yet.\n");
             return false;
         }
 
         char line[4100];
-        while (fgets(line, sizeof line, tuvieja) != NULL)
+        while (fgets(line, sizeof line, shortcut_file) != nullptr)
             printf("%s\n", line);
 
-        fclose(tuvieja);
+        fclose(shortcut_file);
     }
 
     if (define) {
-        bool succeeded = WSHORT(argv[2], argv[3]);
+        bool succeeded = write_shortcut(argv[2], argv[3]);
         if (!succeeded) {
             puts("Something went wrong trying to save your shortcut");
             return false;
