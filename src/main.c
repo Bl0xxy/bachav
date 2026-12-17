@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <limits.h>
-#include "commands.h"
+#include "builtins/builtins.h"
 
 static constexpr char fmt1_prompt_cwd[] = "bcv@%s -> ";
 static constexpr char msg_prompt_no_cwd[] = "bcv@:< -> ";
