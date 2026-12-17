@@ -6,12 +6,8 @@
 #include "flag_util.h"
 
 bool cmd_peek(int argc, char *argv[]) {
-    if (argc < 2) {
-        printf("Error: Expected 1 argument, got %d\n", argc - 1);
-        return false;
-    }
-
-    //printf("DEBUG-1: argc =%d\n", argc);
+    if (argc < 2)
+        argv[1] = ".";
 
     bool hasflags = check_flags_present(argc, argv);
     bool flag_long = has_flag(argc, argv, "+long");
