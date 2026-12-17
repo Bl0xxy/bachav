@@ -1,45 +1,12 @@
-#include <stdbool.h>
 #include <stdio.h>
-#include <sys/stat.h>
-#include <dirent.h>
-#include <unistd.h>
 #include <string.h>
-#include <limits.h>
+#include <unistd.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include "builtins/builtins.h"
+#include "flag_util.h"
 
-bool has_flag(int argc, char* argv[], char* flag) {
-    for (int i = 0; i < argc; i++)
-      if (strcmp(flag, argv[i]) == 0)
-          return true;
-
-    return false;
-}
-
-bool check_flags_present(int argc, char* argv[]) {
-    char* current;
-
-    for (int i = 0; i < argc; i++) {
-        current = argv[i];
-        if (current[0] == '+')
-            return true;
-    }
-
-    return false;
-}
-
-short get_flag_count(int argc, char* argv[]) {
-    short count = 0;
-    char* current;
-
-    for (int i = 0; i < argc; i++) {
-        current = argv[i];
-        if (current[0] == '+')
-            count++;
-    }
-
-    return count;
-}
-
-bool delete_dir(const char* pathname) {
+static bool delete_dir(const char* pathname) {
     DIR* dir = opendir(pathname);
     if (!dir) {
         printf("Error: could not open directory '%s':\n", pathname);
@@ -88,16 +55,32 @@ bool delete_dir(const char* pathname) {
     return true;
 }
 
-bool write_shortcut(const char* name, const char* dir) {
-    FILE* f = fopen("./data/shrx.bvs", "a");
+bool cmd_delete(int argc, char* argv[]) {
+    if (has_flag(argc, argv, "+dir")) {
+        if (argc != 3) {
+            printf("Error: Expected 'del +dir <directory>'\n");
+            return false;
+        }
 
-    if (f == NULL) {
-        printf("Something went wrong trying to save your shortcut.\n");
+        if (!delete_dir(argv[2]))
+            return false;
+
+        printf("Successfully deleted directory '%s'\n", argv[2]);
+        return true;
+    }
+
+    if (argc != 2) {
+        printf("Error: Expected 1 argument, got %d\n", argc - 1);
         return false;
     }
 
-    fprintf(f, "%s>%s\n", name, dir);
-    fclose(f);
+    if (remove(argv[1]) != 0) {
+        printf("Error: could not delete specified file:\n");
+        perror(nullptr);
+        return false;
+    }
 
+    printf("Successfully deleted '%s'\n", argv[1]);
     return true;
 }
+
