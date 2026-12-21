@@ -31,7 +31,7 @@ bool cmd_peek(int argc, char *argv[]) {
 
     if (!dir) {
         printf("Error: could not peek inside '%s'\n", argv[1]);
-        perror(nullptr);
+        compat_print_error(nullptr);
         return false;
     }
 

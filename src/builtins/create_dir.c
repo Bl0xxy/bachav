@@ -8,7 +8,7 @@ bool cmd_create_dir(int argc, char* argv[]) {
         return false;
     }
 
-    int result = compat_mkdir(argv[1], 0755);
+    int result = compat_mkdir(argv[1], 0o0755);
     if (result != 0) {
         printf("Error: Could not create specified directory\n");
         return false;

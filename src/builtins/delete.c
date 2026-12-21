@@ -8,7 +8,7 @@ static bool delete_dir(const char* pathname) {
     const void *dir = compat_open_dir(pathname);
     if (dir == nullptr) {
         printf("Error: could not open directory '%s':\n", pathname);
-        perror(nullptr);
+        compat_print_error(nullptr);
         return false;
     }
 
@@ -28,7 +28,7 @@ static bool delete_dir(const char* pathname) {
             }
         } else if (compat_remove(path) != 0) {
             printf("Error: could not delete '%s'\n", path);
-            perror(nullptr);
+            compat_print_error(nullptr);
             compat_close_dir(dir);
             return false;
         }
@@ -38,7 +38,7 @@ static bool delete_dir(const char* pathname) {
 
     if (compat_rmdir(pathname) != 0) {
         printf("Error: could not remove directory '%s':\n", pathname);
-        perror(nullptr);
+        compat_print_error(nullptr);
         return false;
     }
 
@@ -66,7 +66,7 @@ bool cmd_delete(int argc, char* argv[]) {
 
     if (compat_remove(argv[1]) != 0) {
         printf("Error: could not delete specified file:\n");
-        perror(nullptr);
+        compat_print_error(nullptr);
         return false;
     }
 
