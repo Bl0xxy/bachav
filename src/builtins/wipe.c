@@ -1,8 +1,8 @@
-#include <stdio.h>
+#include "compat.h"
 #include "builtins/builtins.h"
 
 bool cmd_wipe(int argc, char* argv[]) {
-    printf("\033[2J\033[H");
+    compat_clear_screen();
     return true;
 }
 
