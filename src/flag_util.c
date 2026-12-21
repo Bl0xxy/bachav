@@ -1,9 +1,4 @@
-#include <stdbool.h>
-#include <sys/stat.h>
-#include <dirent.h>
-#include <unistd.h>
 #include <string.h>
-#include <limits.h>
 
 bool has_flag(int argc, char* argv[], char* flag) {
     for (int i = 0; i < argc; i++)

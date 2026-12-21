@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include <unistd.h>
 #include "builtins/builtins.h"
+#include "compat.h"
 
 bool cmd_chdir(int argc, char* argv[]) {
     if (argc != 2) {
@@ -8,7 +8,7 @@ bool cmd_chdir(int argc, char* argv[]) {
         return false;
     }
 
-    if (chdir(argv[1]) != 0) {
+    if (compat_chdir(argv[1]) != 0) {
         printf("Error: could not go to directory %s", argv[1]);
         return false;
     }
