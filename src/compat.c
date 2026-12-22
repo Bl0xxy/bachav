@@ -50,7 +50,7 @@ compat_mkdir(const char *path,
 int
 compat_rmdir(const char *path)
 {
-    return rmdir(path);
+    return remove(path);
 }
 
 [[nodiscard]]
@@ -143,7 +143,7 @@ compat_get_cwd(char *buf,
                size_t size)
 {
 #ifdef SKLAPA_C
-    return get_current_dir(buf, size);
+    return get_current_dir(buf);
 #else
     return getcwd(buf, size);
 #endif
