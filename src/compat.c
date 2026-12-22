@@ -1,9 +1,8 @@
 #include "compat.h"
 #include <stdio.h>
-
-#ifdef SKLAPA_C
 #include <unistd.h>
-#else
+
+#ifndef SKLAPA_C
 #include <unistd.h>
 #include <sys/stat.h>
 #include <stdlib.h>
@@ -50,7 +49,7 @@ compat_mkdir(const char *path,
 int
 compat_rmdir(const char *path)
 {
-    return rmdir(path);
+    return remove(path);
 }
 
 [[nodiscard]]
@@ -84,16 +83,19 @@ compat_remove(const char *path)
     return remove(path);
 }
 
+static uint8_t eid_handles[256] = {0};
+
 [[nodiscard]]
 const void *
 compat_open_dir(const char *path)
 {
 #ifdef SKLAPA_C
-    return (void *)open_dir
+    int eid = open_dir(path);
+    eid_handles[eid] = first_child(eid);
+    return (void *)eid;
 #else
-    return opendir
+    return opendir(path);
 #endif
-    (path);
 }
 
 [[nodiscard]]
@@ -101,7 +103,6 @@ const void *
 compat_read_dir(const void *dir)
 {
 #ifdef SKLAPA_C
-    static uint8_t eid_handles[256];
     uint8_t handle_id = (uint8_t)(uintptr_t)dir;
     uint8_t out = eid_handles[handle_id];
 
@@ -138,12 +139,12 @@ compat_close_dir(const void *dir)
 }
 
 [[nodiscard]]
-char *nonnull
+char *nullable
 compat_get_cwd(char *buf,
                size_t size)
 {
 #ifdef SKLAPA_C
-    return get_current_dir(buf, size);
+    return get_current_dir(buf);
 #else
     return getcwd(buf, size);
 #endif
@@ -167,6 +168,16 @@ compat_print_error(const char *nullable msg)
     print_err(msg);
 #else
     perror(msg);
+#endif
+}
+
+void
+compat_puts(const char *nonnull msg)
+{
+#ifdef SKLAPA_C
+    printf("%s\n", msg);
+#else
+    puts(msg);
 #endif
 }
 

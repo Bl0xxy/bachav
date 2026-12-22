@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include "compat.h"
 #include "builtins/builtins.h"
 
 static bool write_shortcut(const char* name, const char* dir) {
@@ -40,7 +41,7 @@ bool cmd_create_shortcut(int argc, char* argv[]) {
     if (define) {
         bool succeeded = write_shortcut(argv[2], argv[3]);
         if (!succeeded) {
-            puts("Something went wrong trying to save your shortcut");
+            compat_puts("Something went wrong trying to save your shortcut");
             return false;
         }
     }
