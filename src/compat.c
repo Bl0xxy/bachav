@@ -138,7 +138,7 @@ compat_close_dir(const void *dir)
 }
 
 [[nodiscard]]
-char *nonnull
+char *nullable
 compat_get_cwd(char *buf,
                size_t size)
 {
@@ -169,4 +169,3 @@ compat_print_error(const char *nullable msg)
     perror(msg);
 #endif
 }
-
