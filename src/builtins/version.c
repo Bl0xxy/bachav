@@ -1,9 +1,10 @@
 #include <stdio.h>
+#include "compat.h"
 #include "builtins/builtins.h"
 
 bool cmd_version(int argc, char* argv[]) {
     if (argc == 1) {
-        puts("v1.2.0 (indev)");
+        compat_puts("v1.2.0 (indev)");
         return true;
     } else if (argc > 2) {
         printf("Error: Expected 1 argument, got %d\n", argc - 1);

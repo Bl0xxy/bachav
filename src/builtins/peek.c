@@ -18,14 +18,12 @@ bool cmd_peek(int argc, char *argv[]) {
     if (flag_count == 0) {
         dir = compat_open_dir(argv[1]);
     } else if (flag_count == 1 && argc != 3) {
-        //puts("DEBUG-3 : in that one else if block");
-        //printf("DEBUG-4: argc =%d\n", argc);
         printf("Error: Expected 2 arguments, got %d\n", argc-1);
         return false;
     } else if (flag_count == 1) {
         dir = compat_open_dir(argv[2]);
     } else if (flag_count >= 2){
-        puts("Error: Too many flags");
+        compat_puts("Error: Too many flags");
         return false;
     }
 
@@ -41,7 +39,7 @@ bool cmd_peek(int argc, char *argv[]) {
     } else if (flag_count == 0) {
         printf("Showing contents of '%s'\n", argv[1]);
     } else if (flag_count > 1) {
-        puts("Error: Too many flags");
+        compat_puts("Error: Too many flags");
         return false;
     }
 

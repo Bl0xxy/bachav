@@ -1,9 +1,8 @@
 #include "compat.h"
 #include <stdio.h>
-
-#ifdef SKLAPA_C
 #include <unistd.h>
-#else
+
+#ifndef SKLAPA_C
 #include <unistd.h>
 #include <sys/stat.h>
 #include <stdlib.h>
@@ -50,7 +49,7 @@ compat_mkdir(const char *path,
 int
 compat_rmdir(const char *path)
 {
-    return rmdir(path);
+    return remove(path);
 }
 
 [[nodiscard]]
@@ -143,7 +142,7 @@ compat_get_cwd(char *buf,
                size_t size)
 {
 #ifdef SKLAPA_C
-    return get_current_dir(buf, size);
+    return get_current_dir(buf);
 #else
     return getcwd(buf, size);
 #endif
@@ -169,3 +168,14 @@ compat_print_error(const char *nullable msg)
     perror(msg);
 #endif
 }
+
+void
+compat_puts(const char *nonnull msg)
+{
+#ifdef SKLAPA_C
+    printf("%s\n", msg);
+#else
+    puts(msg);
+#endif
+}
+

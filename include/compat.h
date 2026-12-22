@@ -52,3 +52,7 @@ compat_clear_screen(void);
 
 void
 compat_print_error(const char *nullable msg);
+
+void
+compat_puts(const char *nonnull msg);
+
