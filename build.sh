@@ -14,4 +14,3 @@ CC="cc"
 
 mkdir -p $BUILD
 $CC "${CFLAGS[@]}" -o "$TARGET" "-I${INCLUDE[@]}" "${sources[@]}" "${DEFINES[@]}"
-

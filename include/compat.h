@@ -43,7 +43,7 @@ void
 compat_close_dir(const void *nonnull dir);
 
 [[nodiscard]]
-char *nullable
+char *nonnull
 compat_get_cwd(char *nonnull buf,
                size_t size);
 
@@ -52,7 +52,4 @@ compat_clear_screen(void);
 
 void
 compat_print_error(const char *nullable msg);
-
-void
-compat_puts(const char *nonnull msg);
 

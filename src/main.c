@@ -9,7 +9,7 @@ static constexpr char msg_prompt_no_cwd[] = "bcv@:< -> ";
 static constexpr char fmt1_unrecognized_command[] = "Sorry, %s is not a command we recognize.\n";
 static constexpr char fmt2_help_output[] = "%s: %s\n";
 
-static constexpr char arg_delim[] = " \t\n\r";
+static constexpr char arg_delim[] = " \t\n";
 static constexpr char help_char = '?';
 
 static constexpr size_t input_buffer_size = 256;
@@ -28,10 +28,8 @@ int main(void) {
         else
             printf(msg_prompt_no_cwd);
 
-        if (fgets(buffer, sizeof buffer, stdin) == nullptr) {
-            printf("Failed to read from input buffer\n");
+        if (fgets(buffer, sizeof buffer, stdin) == nullptr)
             break;
-        }
 
         char* tok = strtok(buffer, arg_delim);
         while (tok != nullptr && argc < max_arguments - 1) {

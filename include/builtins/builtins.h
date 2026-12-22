@@ -25,18 +25,17 @@ bool cmd_wipe(int argc, char* argv[]);
 
 static const struct builtin_command builtin_commands[] = {
     {"version",  cmd_version,           "Displays current Bachav version"},
-    {"ndir",     cmd_create_dir,        "Creates a new directory"},
-    {"sdir",     cmd_new_chdir,         "Creates a new directory and makes it your new working directory"},
+    {"nd",     cmd_create_dir,        "Creates a new directory"},
+    {"gtn",     cmd_new_chdir,         "Creates a new directory and makes it your new working directory"},
     {"del",      cmd_delete,            "Deletes a file"},
-    {"makef",    cmd_create_file,       "Makes a new file"},
-    {"goto",     cmd_chdir,             "Changes your current working directory"},
-    {"showdir",  cmd_show_dir,          "Prints current working directory"},
+    {"nf",    cmd_create_file,       "Makes a new file"},
+    {"go",     cmd_chdir,             "Changes your current working directory"},
+    {"prtd",  cmd_show_dir,          "Prints current working directory"},
     {"peek",     cmd_peek,              "Lists directory contents"},
     {"wipe",     cmd_wipe,              "Wipes the terminal"},
-    {"cmdlst",   cmd_list_commands,     "Prints a list of all current commands"},
-    {"close",    cmd_close,             "Closes the terminal"},
+    {"help",   cmd_list_commands,     "Prints a list of all current commands"},
+    {"quit",    cmd_close,             "Closes the terminal"},
     {"shortcut", cmd_create_shortcut,   "Creates a shortcut for a directory"}
 };
 
 static constexpr size_t builtin_commands_length = sizeof builtin_commands / sizeof *builtin_commands;
-

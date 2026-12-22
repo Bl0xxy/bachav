@@ -40,11 +40,11 @@ Don't be shy to ask! Collaboration and usage are welcome, I just want to be noti
 |---|---|
 | `nf` | Creates files |
 | `nd` | Creates directories |
-| `curr` | Displays current directory |
+| `prtd` | Displays current directory |
 | `peek` | Lists directory contents |
-| `ncd` | Creates a new directory and changes into it |
+| `gtn` | Creates a new directory and changes into it |
 | `quit` | Exits Bachav. |
-| `cd` | Changes current working directory |
+| `go` | Changes current working directory |
 | `del` | Deletes files and directories |
 
 *Command availability and functionality may change during development.*
@@ -69,7 +69,7 @@ Clone this repository and compile its source files to get the executable:
 
 ## Version 
 
-**Current version**: `v1.3.0` | `4_2026.12_r3-indev.feat`
+**Current version**: `v1.3.0`
 
 ## Known bugs
 
