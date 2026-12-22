@@ -83,16 +83,19 @@ compat_remove(const char *path)
     return remove(path);
 }
 
+static uint8_t eid_handles[256] = {0};
+
 [[nodiscard]]
 const void *
 compat_open_dir(const char *path)
 {
 #ifdef SKLAPA_C
-    return (void *)open_dir
+    int eid = open_dir(path);
+    eid_handles[eid] = first_child(eid);
+    return (void *)eid;
 #else
-    return opendir
+    return opendir(path);
 #endif
-    (path);
 }
 
 [[nodiscard]]
@@ -100,7 +103,6 @@ const void *
 compat_read_dir(const void *dir)
 {
 #ifdef SKLAPA_C
-    static uint8_t eid_handles[256];
     uint8_t handle_id = (uint8_t)(uintptr_t)dir;
     uint8_t out = eid_handles[handle_id];
 

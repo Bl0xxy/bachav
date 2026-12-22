@@ -52,7 +52,6 @@ bool cmd_peek(int argc, char *argv[]) {
                 continue;
             printf("%s\n", name);
         }
-
         return true;
     } else if (flag_dir) {
         char path[compat_path_max];

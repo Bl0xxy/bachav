@@ -9,7 +9,7 @@ bool cmd_chdir(int argc, char* argv[]) {
     }
 
     if (compat_chdir(argv[1]) != 0) {
-        printf("Error: could not go to directory %s", argv[1]);
+        printf("Error: could not go to directory %s\n", argv[1]);
         return false;
     }
 
