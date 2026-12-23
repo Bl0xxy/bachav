@@ -1,10 +1,6 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
-#include <stdbool.h>
-#include <unistd.h>
-#include <limits.h>
+#include "compat.h"
 #include "builtins/builtins.h"
 
 static constexpr char fmt1_prompt_cwd[] = "bcv@%s -> ";
@@ -25,9 +21,9 @@ int main(void) {
 
     while (true) {
         int argc = 0;
-        char cwd[PATH_MAX];
+        char cwd[compat_path_max];
 
-        if (getcwd(cwd, sizeof cwd) != nullptr)
+        if (compat_get_cwd(cwd, sizeof cwd) != nullptr)
             printf(fmt1_prompt_cwd, cwd);
         else
             printf(msg_prompt_no_cwd);

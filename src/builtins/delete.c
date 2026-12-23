@@ -1,54 +1,44 @@
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
-#include <dirent.h>
-#include <sys/stat.h>
+#include "compat.h"
 #include "builtins/builtins.h"
 #include "flag_util.h"
 
 static bool delete_dir(const char* pathname) {
-    DIR* dir = opendir(pathname);
-    if (!dir) {
+    const void *dir = compat_open_dir(pathname);
+    if (dir == nullptr) {
         printf("Error: could not open directory '%s':\n", pathname);
-        perror(NULL);
+        compat_print_error(nullptr);
         return false;
     }
 
-    struct dirent* entry;
-    while ((entry = readdir(dir)) != NULL) {
-        const char* name = entry->d_name;
+    const void *entry;
+    while ((entry = compat_read_dir(dir)) != NULL) {
+        const char *name = compat_get_dir_entry_name(entry);
         if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
             continue;
 
-        char path[PATH_MAX];
+        char path[compat_path_max];
         snprintf(path, sizeof(path), "%s/%s", pathname, name);
 
-        struct stat sb;
-        if (lstat(path, &sb) != 0) {
-            printf("Error: could not stat '%s':\n", path);
-            perror(NULL);
-            closedir(dir);
-            return false;
-        }
-
-        if (S_ISDIR(sb.st_mode)) {
+        if (compat_is_dir(path)) {
             if (!delete_dir(path)) {
-                closedir(dir);
+                compat_close_dir(dir);
                 return false;
             }
-        } else if (remove(path) != 0) {
-            printf("Error: could not delete '%s':\n", path);
-            perror(NULL);
-            closedir(dir);
+        } else if (compat_remove(path) != 0) {
+            printf("Error: could not delete '%s'\n", path);
+            compat_print_error(nullptr);
+            compat_close_dir(dir);
             return false;
         }
     }
 
-    closedir(dir);
+    compat_close_dir(dir);
 
-    if (rmdir(pathname) != 0) {
+    if (compat_rmdir(pathname) != 0) {
         printf("Error: could not remove directory '%s':\n", pathname);
-        perror(NULL);
+        compat_print_error(nullptr);
         return false;
     }
 
@@ -74,9 +64,9 @@ bool cmd_delete(int argc, char* argv[]) {
         return false;
     }
 
-    if (remove(argv[1]) != 0) {
+    if (compat_remove(argv[1]) != 0) {
         printf("Error: could not delete specified file:\n");
-        perror(nullptr);
+        compat_print_error(nullptr);
         return false;
     }
 

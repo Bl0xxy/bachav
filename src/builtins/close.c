@@ -1,8 +1,9 @@
 #include <stdlib.h>
+#include "compat.h"
 #include "builtins/builtins.h"
 
 bool cmd_close(int argc, char* argv[]) {
-    exit(EXIT_SUCCESS);
+    exit(compat_exit_success);
     return true;
 }
 

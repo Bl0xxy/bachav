@@ -38,13 +38,13 @@ Don't be shy to ask! Collaboration and usage are welcome, I just want to be noti
 
 | Command | Description |
 |---|---|
-| `makef` | Creates files |
-| `ndir` | Creates directories |
-| `showdir` | Displays current directory |
+| `nf` | Creates files |
+| `nd` | Creates directories |
+| `prtd` | Displays current directory |
 | `peek` | Lists directory contents |
-| `sdir` | Creates a new directory and changes into it |
-| `close` | Exits Bachav. |
-| `goto` | Changes current working directory |
+| `gtn` | Creates a new directory and changes into it |
+| `quit` | Exits Bachav. |
+| `go` | Changes current working directory |
 | `del` | Deletes files and directories |
 
 *Command availability and functionality may change during development.*
@@ -64,12 +64,12 @@ Commands are entered directly after the prompt.
 Clone this repository and compile its source files to get the executable:
 
 ```bash
-gcc *.c -o bachav
+./build.sh
 ```
 
 ## Version 
 
-**Current version**: `v1.2.0` | `3_2026.12_r2-indev.feat`
+**Current version**: `v1.3.0`
 
 ## Known bugs
 
@@ -77,5 +77,7 @@ There are no bugs in this version that I am aware of (hooray!)
 
 ## Upcoming features
 
-- `peek` showing the current directory without needing to type `peek .`
-- `command?` syntax to print command help
+- `move` command 
+- `copy` command
+- scripts
+- named parameters

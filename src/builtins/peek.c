@@ -1,29 +1,30 @@
 #include <stdio.h>
 #include <string.h>
-#include <dirent.h>
-#include <sys/stat.h>
+#include "compat.h"
 #include "builtins/builtins.h"
 #include "flag_util.h"
 
 bool cmd_peek(int argc, char *argv[]) {
+    short flag_count = get_flag_count(argc, argv);
     if (argc < 2)
         argv[1] = ".";
+    // I'm not sure that this works -- wer
+    else if (argc >= 2)
+        argv[argc] = ".";
 
     bool hasflags = check_flags_present(argc, argv);
     bool flag_long = has_flag(argc, argv, "+long");
     bool flag_dir = has_flag(argc, argv, "+dir");
-    short flag_count = get_flag_count(argc, argv);
-    DIR *dir = nullptr;
+    bool flag_file = has_flag(argc, argv, "+file");
+    const void *dir = nullptr;
 
     if (flag_count == 0) {
-        dir = opendir(argv[1]);
-    } else if (flag_count == 1 && argc != 3) {
-        //puts("DEBUG-3 : in that one else if block");
-        //printf("DEBUG-4: argc =%d\n", argc);
+        dir = compat_open_dir(argv[1]);
+    } /*else if (flag_count == 1 && argc != 3) {
         printf("Error: Expected 2 arguments, got %d\n", argc-1);
-        return false;
-    } else if (flag_count == 1) {
-        dir = opendir(argv[2]);
+        return false;*/
+    else if (flag_count == 1) {
+        dir = compat_open_dir(argv[2]);
     } else if (flag_count >= 2){
         puts("Error: Too many flags");
         return false;
@@ -31,53 +32,59 @@ bool cmd_peek(int argc, char *argv[]) {
 
     if (!dir) {
         printf("Error: could not peek inside '%s'\n", argv[1]);
-        perror(nullptr);
+        compat_print_error(nullptr);
         return false;
     }
 
     if (flag_count == 1 && argc == 3) {
-        //printf("DEBUG-2: argc =%d\n", argc);
         printf("Showing contents of '%s'\n", argv[2]);
-    } else if (flag_count == 0) {
+    }
+    else if (flag_count == 0) {
         printf("Showing contents of '%s'\n", argv[1]);
-    } else if (flag_count > 1) {
+    }
+    else if (flag_count > 1)
+    {
         puts("Error: Too many flags");
         return false;
     }
+    else
+    {
+        puts("Showing contents of '.'");
+    }
 
-    struct dirent *entry;
+    const void *entry;
     int i = 0;
     if (flag_long) {
-        while ((entry = readdir(dir)) != nullptr) {
-            if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+        while ((entry = compat_read_dir(dir)) != nullptr) {
+            const char *name = compat_get_dir_entry_name(entry);
+            if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
                 continue;
-            printf("%s\n", entry->d_name);
+            printf("%s\n", name);
         }
 
         return true;
     } else if (flag_dir) {
-        char path[PATH_MAX];
+        char path[compat_path_max];
 
-        while ((entry = readdir(dir)) != nullptr) {
-            struct stat sb;
-            if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+        while ((entry = compat_read_dir(dir)) != nullptr) {
+            const char *name = compat_get_dir_entry_name(entry);
+            if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
                 continue;
 
-            snprintf(path, sizeof path, "%s/%s", argv[2], entry->d_name);
-            if (stat(entry->d_name, &sb) == -1)
+            snprintf(path, sizeof path, "%s/%s", argv[2], name);
+
+            if (!compat_is_dir(path))
                 continue;
 
-            if (!S_ISDIR(sb.st_mode))
-                continue;
-
-            printf("%s\n", entry->d_name);
+            printf("%s\n", name);
         }
     } else {
-        while ((entry = readdir(dir)) != nullptr) {
-            if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+        while ((entry = compat_read_dir(dir)) != nullptr) {
+            const char *name = compat_get_dir_entry_name(entry);
+            if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
                 continue;
 
-            printf("%s", entry->d_name);
+            printf("%s", name);
             i++;
 
             if (i % 6 != 0)
@@ -87,12 +94,11 @@ bool cmd_peek(int argc, char *argv[]) {
         }
 
         printf("\n");
-        closedir(dir);
+        compat_close_dir(dir);
 
         return true;
     }
 
-    closedir(dir);
+    compat_close_dir(dir);
     return true;
 }
-
