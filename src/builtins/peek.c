@@ -16,7 +16,7 @@ bool cmd_peek(int argc, char *argv[]) {
     bool flag_long = has_flag(argc, argv, "+long");
     bool flag_dir = has_flag(argc, argv, "+dir");
     bool flag_file = has_flag(argc, argv, "+file");
-    const void *dir = nullptr;
+    compat_dir_t dir = (compat_dir_t)NULL;
 
     if (flag_count == 0) {
         dir = compat_open_dir(argv[1]);
@@ -52,7 +52,7 @@ bool cmd_peek(int argc, char *argv[]) {
         puts("Showing contents of '.'");
     }
 
-    const void *entry;
+    compat_dirent_t entry;
     int i = 0;
     if (flag_long) {
         while ((entry = compat_read_dir(dir)) != nullptr) {

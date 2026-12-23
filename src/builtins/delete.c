@@ -5,14 +5,14 @@
 #include "flag_util.h"
 
 static bool delete_dir(const char* pathname) {
-    const void *dir = compat_open_dir(pathname);
+    compat_dir_t dir = compat_open_dir(pathname);
     if (dir == nullptr) {
         printf("Error: could not open directory '%s':\n", pathname);
         compat_print_error(nullptr);
         return false;
     }
 
-    const void *entry;
+    compat_dirent_t entry;
     while ((entry = compat_read_dir(dir)) != NULL) {
         const char *name = compat_get_dir_entry_name(entry);
         if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
