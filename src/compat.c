@@ -28,6 +28,19 @@ const int compat_exit_success =
     ;
 
 [[nodiscard]]
+char *
+compat_fgets(char *nonnull buffer,
+             int size,
+             compat_file_t stream)
+{
+#ifdef SKLAPA_C
+    return get(stream, buffer, size) < 0 ? nullptr : buffer;
+#else
+    return fgets(buffer, size, stream);
+#endif
+}
+
+[[nodiscard]]
 int
 compat_chdir(const char *path)
 {
@@ -130,7 +143,7 @@ compat_get_dir_entry_name(const void *dir_entry)
 }
 
 void
-compat_close_dir(const void *dir)
+compat_close_dir(compat_dir_t dir)
 {
 #ifdef SKLAPA_C
     (void)dir;
